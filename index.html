@@ -3,20 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>¡Reto Mapamundi: América! 🌍</title>
+    <title>⚡ ¡Super Trivia: América! 🌍</title>
     <style>
         :root {
-            --primary: #4a90e2;
-            --secondary: #2ecc71;
-            --danger: #e74c3c;
-            --dark: #2c3e50;
-            --light: #ecf0f1;
+            --bg-gradient: linear-gradient(135deg, #111827 0%, #312e81 100%);
+            --card-bg: rgba(255, 255, 255, 0.1);
+            --primary: #6366f1;
+            --success: #10b981;
+            --danger: #ef4444;
+            --text: #f3f4f6;
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
-            color: white;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text);
             margin: 0;
             padding: 20px;
             display: flex;
@@ -26,318 +27,288 @@
             box-sizing: border-box;
         }
 
-        header {
-            text-align: center;
-            margin-bottom: 20px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
-        }
-
-        h1 { margin: 0; font-size: 2.5rem; }
-        p { margin: 5px 0 0; font-size: 1.1rem; opacity: 0.9; }
-
-        #game-container {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            border-radius: 20px;
-            padding: 20px;
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            max-width: 600px;
+        .container {
+            max-width: 500px;
             width: 100%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            text-align: center;
             box-sizing: border-box;
         }
 
-        #hud {
+        h1 {
+            font-size: 2rem;
+            margin-top: 0;
+            background: linear-gradient(to right, #6366f1, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stats-bar {
             display: flex;
             justify-content: space-between;
-            width: 100%;
+            align-items: center;
             margin-bottom: 20px;
             font-size: 1.1rem;
+        }
+
+        .lives { color: var(--danger); font-size: 1.3rem; }
+
+        .progress-container {
+            width: 100%;
+            background: rgba(255,255,255,0.1);
+            height: 8px;
+            border-radius: 4px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .question-box {
+            font-size: 1.4rem;
             font-weight: bold;
-            background: rgba(0,0,0,0.2);
-            padding: 10px 20px;
-            border-radius: 10px;
-            box-sizing: border-box;
-        }
-
-        #instruction {
-            font-size: 1.1rem;
-            opacity: 0.9;
-            margin-bottom: 5px;
-        }
-
-        #target-country {
-            font-size: 1.8rem;
-            background: var(--secondary);
-            padding: 10px 30px;
-            border-radius: 50px;
-            margin-bottom: 20px;
-            animation: pulse 2s infinite;
-            box-shadow: 0 4px 15px rgba(46, 204, 113, 0.4);
-            text-align: center;
-        }
-
-        @keyframes pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-            100% { transform: scale(1); }
-        }
-
-        /* CORRECCIÓN: Contenedor del Mapa SVG */
-        #map-wrapper {
-            width: 100%;
-            max-width: 450px;
-            margin: 0 auto;
+            margin-bottom: 25px;
+            min-height: 60px;
             display: flex;
+            align-items: center;
             justify-content: center;
         }
 
-        /* CORRECCIÓN: Forzar dimensiones visibles al SVG */
-        svg {
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
             width: 100%;
-            height: auto;
-            min-height: 450px;
-            filter: drop-shadow(0px 5px 10px rgba(0,0,0,0.5));
         }
 
-        /* Estilos de los países en el mapa */
-        .country {
-            fill: #d1d8e0;
-            stroke: #4b6584;
-            stroke-width: 1.5;
+        .btn-option {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            color: var(--text);
+            padding: 15px 20px;
+            font-size: 1.1rem;
+            border-radius: 14px;
             cursor: pointer;
-            transition: fill 0.3s, transform 0.2s;
+            transition: all 0.2s;
+            text-align: left;
         }
 
-        .country:hover {
-            fill: #a5b1c2;
+        .btn-option:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--primary);
+            transform: translateY(-2px);
         }
 
-        /* Clases de estado (Feedback) */
-        .correct {
-            fill: var(--secondary) !important;
+        /* Estados de respuesta */
+        .btn-option.correct-ans {
+            background: var(--success) !important;
+            border-color: var(--success) !important;
+            color: white;
         }
 
-        .wrong {
-            fill: var(--danger) !important;
-            animation: shake 0.3s;
+        .btn-option.wrong-ans {
+            background: var(--danger) !important;
+            border-color: var(--danger) !important;
+            color: white;
         }
 
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-4px); }
-            75% { transform: translateX(4px); }
-        }
+        .screen { display: none; }
+        .screen.active { display: block; }
 
-        #message {
-            margin-top: 15px;
-            font-size: 1.3rem;
-            font-weight: bold;
-            height: 35px;
-            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
-            text-align: center;
-        }
-
-        #restart-btn {
-            display: none;
-            margin-top: 20px;
+        .btn-main {
             background: var(--primary);
             color: white;
             border: none;
-            padding: 12px 30px;
+            padding: 15px 40px;
             font-size: 1.2rem;
             border-radius: 50px;
             cursor: pointer;
-            box-shadow: 0 4px 15px rgba(74, 144, 226, 0.4);
-            transition: background 0.2s;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+            transition: transform 0.2s;
         }
 
-        #restart-btn:hover { background: #357abd; }
+        .btn-main:hover { transform: scale(1.05); }
     </style>
 </head>
 <body>
 
-    <header>
-        <h1>🏆 ¡Desafío América! 🏆</h1>
-        <p>Demuestra lo que sabes de geografía de 1º de la ESO</p>
-    </header>
-
-    <div id="game-container">
-        <div id="hud">
-            <div id="score-box">Puntuación: <span id="score">0</span> / <span id="total-questions">0</span></div>
-            <div id="streak-box">🔥 Racha: <span id="streak">0</span></div>
+    <div class="container">
+        <!-- PANTALLA INICIAL -->
+        <div id="start-screen" class="screen active">
+            <h1>🌍 Reto América 1º ESO</h1>
+            <p>¿Preparado para dominar el mapa del continente americano?</p>
+            <p style="opacity: 0.7; font-size: 0.9rem; margin-bottom: 30px;">Preguntas sobre ubicación, capitales y regiones.</p>
+            <button class="btn-main" onclick="startQuiz()">¡Empezar Juego! 🚀</button>
         </div>
 
-        <div id="instruction">Busca y haz clic en:</div>
-        <div id="target-country">-</div>
+        <!-- PANTALLA DE JUEGO -->
+        <div id="game-screen" class="screen">
+            <div class="stats-bar">
+                <div>Puntos: <span id="score-val">0</span></div>
+                <div class="lives" id="lives-box">❤️❤️❤️</div>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-bar" id="p-bar"></div>
+            </div>
 
-        <div id="map-wrapper">
-            <!-- Mapa simplificado de América mediante SVG -->
-            <svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg">
-                <!-- Groenlandia -->
-                <path id="Groenlandia" class="country" d="M 180,20 L 260,30 L 230,90 L 160,70 Z" />
-                
-                <!-- Canadá -->
-                <path id="Canadá" class="country" d="M 60,60 L 160,80 L 220,100 L 240,140 L 150,150 L 70,120 Z" />
-                
-                <!-- Estados Unidos -->
-                <path id="Estados Unidos" class="country" d="M 70,120 L 150,150 L 240,140 L 250,190 L 190,200 L 150,210 L 80,170 Z" />
-                
-                <!-- Alaska (Parte de EEUU) -->
-                <path id="Alaska" class="country" d="M 20,50 L 60,60 L 70,120 L 20,100 Z" />
-                
-                <!-- México -->
-                <path id="México" class="country" d="M 80,170 L 150,210 L 140,260 L 170,270 L 120,260 Z" />
-                
-                <!-- Centroamérica -->
-                <path id="Centroamérica" class="country" d="M 140,260 L 170,270 L 195,300 L 185,310 L 150,280 Z" />
-                
-                <!-- Cuba / Caribe -->
-                <path id="Cuba" class="country" d="M 180,240 Q 200,245 220,250 L 210,255 Z" />
-                
-                <!-- Colombia -->
-                <path id="Colombia" class="country" d="M 175,320 L 210,320 L 210,350 L 180,360 Z" />
-                
-                <!-- Venezuela -->
-                <path id="Venezuela" class="country" d="M 210,320 L 250,320 L 250,350 L 210,350 Z" />
-                
-                <!-- Ecuador -->
-                <path id="Ecuador" class="country" d="M 170,360 L 185,365 L 175,385 L 165,375 Z" />
-                
-                <!-- Perú -->
-                <path id="Perú" class="country" d="M 180,360 L 210,350 L 220,410 L 190,430 L 175,385 Z" />
-                
-                <!-- Bolivia -->
-                <path id="Bolivia" class="country" d="M 210,400 L 240,400 L 250,440 L 210,450 Z" />
-                
-                <!-- Brasil -->
-                <path id="Brasil" class="country" d="M 210,350 L 250,320 L 320,360 L 290,450 L 240,400 Z" />
-                
-                <!-- Chile -->
-                <path id="Chile" class="country" d="M 205,440 L 215,440 L 210,550 L 200,550 Z" />
-                
-                <!-- Argentina -->
-                <path id="Argentina" class="country" d="M 215,440 L 250,440 L 240,550 L 210,550 Z" />
-            </svg>
+            <div class="question-box" id="question-text">Cargando pregunta...</div>
+
+            <div class="options-grid" id="options-box">
+                <!-- Las opciones se generarán dinámicamente -->
+            </div>
         </div>
 
-        <div id="message"></div>
-        <button id="restart-btn" onclick="startGame()">🔄 Jugar otra vez</button>
+        <!-- PANTALLA FINAL -->
+        <div id="end-screen" class="screen">
+            <h1 id="end-title">🎉 ¡Fin del Juego!</h1>
+            <p id="end-body">Has conseguido una gran puntuación.</p>
+            <div style="font-size: 3rem; margin: 20px 0;" id="end-score">00</div>
+            <button class="btn-main" onclick="resetToMenu()">Volver a Intentar 🔄</button>
+        </div>
     </div>
 
     <script>
-        const countries = [
-            "Groenlandia", "Canadá", "Estados Unidos", "Alaska", 
-            "México", "Centroamérica", "Cuba", "Colombia", 
-            "Venezuela", "Ecuador", "Perú", "Bolivia", 
-            "Brasil", "Chile", "Argentina"
+        // Banco de datos enfocado en la geografía de América para 1º de la ESO
+        const database = [
+            { q: "¿Qué país es el más extenso de América del Norte?", a: "Canadá", o: ["Estados Unidos", "México", "Canadá", "Alaska"] },
+            { q: "¿Cuál es la capital de Estados Unidos?", a: "Washington D.C.", o: ["Nueva York", "Washington D.C.", "Los Ángeles", "Miami"] },
+            { q: "El idioma oficial de Brasil es el...", a: "Portugués", o: ["Español", "Portugués", "Francés", "Inglés"] },
+            { q: "¿En qué parte del continente se encuentra Argentina?", a: "América del Sur", o: ["América del Norte", "América Central", "América del Sur", "El Caribe"] },
+            { q: "¿Qué país conecta América del Central con América del Sur?", a: "Panamá", o: ["México", "Colombia", "Panamá", "Guatemala"] },
+            { q: "¿Cuál de estos países pertenece a América del Sur?", a: "Perú", o: ["México", "Cuba", "Honduras", "Perú"] },
+            { q: "La gran isla situada al noreste de América que pertenece a Dinamarca es...", a: "Groenlandia", o: ["Cuba", "Groenlandia", "Islandia", "Jamaica"] },
+            { q: "¿Cuál es la capital de México?", a: "Ciudad de México", o: ["Guadalajara", "Cancún", "Ciudad de México", "Monterrey"] },
+            { q: "¿Qué país de América del Sur tiene una costa extremadamente larga y estrecha?", a: "Chile", o: ["Argentina", "Brasil", "Perú", "Chile"] },
+            { q: "¿Cuál de las siguientes es una isla del Caribe?", a: "Cuba", o: ["Ecuador", "Bolivia", "Cuba", "Panamá"] },
+            { q: "¿Qué país de América del Sur no tiene salida directa al mar?", a: "Bolivia", o: ["Colombia", "Venezuela", "Perú", "Bolivia"] },
+            { q: "¿Cuál es el río más largo y caudaloso de América del Sur?", a: "Amazonas", o: ["Misisipi", "Amazonas", "Paraná", "Orinoco"] }
         ];
 
-        let gameList = [];
-        let currentCountry = "";
+        let questions = [];
+        let currentIdx = 0;
         let score = 0;
-        let streak = 0;
-        let totalQuestions = 0;
-        let canClick = true;
+        let lives = 3;
+        let acceptClicks = true;
 
-        const targetDisplay = document.getElementById("target-country");
-        const scoreDisplay = document.getElementById("score");
-        const totalDisplay = document.getElementById("total-questions");
-        const streakDisplay = document.getElementById("streak");
-        const messageDisplay = document.getElementById("message");
-        const restartBtn = document.getElementById("restart-btn");
-
-        function startGame() {
-            gameList = [...countries];
-            gameList.sort(() => Math.random() - 0.5);
-            score = 0;
-            streak = 0;
-            totalQuestions = gameList.length;
-            
-            scoreDisplay.innerText = score;
-            totalDisplay.innerText = totalQuestions;
-            streakDisplay.innerText = streak;
-            messageDisplay.innerText = "";
-            restartBtn.style.display = "none";
-            
-            document.querySelectorAll('.country').forEach(c => {
-                c.className.baseVal = "country";
-            });
-
-            nextQuestion();
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
         }
 
-        function nextQuestion() {
-            if (gameList.length === 0) {
-                endGame();
+        function startQuiz() {
+            questions = [...database].sort(() => Math.random() - 0.5); // Mezclar preguntas
+            currentIdx = 0;
+            score = 0;
+            lives = 3;
+            acceptClicks = true;
+            
+            document.getElementById('score-val').innerText = score;
+            updateLivesUI();
+            showScreen('game-screen');
+            renderQuestion();
+        }
+
+        function updateLivesUI() {
+            let hearts = "";
+            for(let i=0; i<3; i++) {
+                hearts += i < lives ? "❤️" : "🖤";
+            }
+            document.getElementById('lives-box').innerText = hearts;
+        }
+
+        function renderQuestion() {
+            acceptClicks = true;
+            if (currentIdx >= questions.length || lives <= 0) {
+                endQuiz();
                 return;
             }
-            canClick = true;
-            currentCountry = gameList.pop();
-            targetDisplay.innerText = currentCountry;
-            messageDisplay.innerText = "¡Encuéntralo en el mapa!";
-            messageDisplay.style.color = "white";
-        }
 
-        function endGame() {
-            targetDisplay.innerText = "🎉 ¡Fin del juego! 🎉";
-            let finalMsg = "";
-            if (score === totalQuestions) {
-                finalMsg = "¡Perfecto! Eres un maestro de la geografía 🥇";
-            } else if (score > totalQuestions / 2) {
-                finalMsg = "¡Muy bien! Casi lo tienes dominado 👍";
-            } else {
-                finalMsg = "¡Sigue practicando, tú puedes! 💪";
-            }
-            messageDisplay.innerText = finalMsg;
-            restartBtn.style.display = "block";
-        }
+            // Actualizar barra de progreso
+            const progress = (currentIdx / questions.length) * 100;
+            document.getElementById('p-bar').style.width = `${progress}%`;
 
-        document.querySelectorAll('.country').forEach(element => {
-            element.addEventListener('click', function() {
-                if (!canClick || (gameList.length === -1 && currentCountry === "")) return;
+            const currentQ = questions[currentIdx];
+            document.getElementById('question-text').innerText = currentQ.q;
 
-                const clickedId = this.id;
+            const optionsBox = document.getElementById('options-box');
+            optionsBox.innerHTML = "";
 
-                if (clickedId === currentCountry) {
-                    canClick = false;
-                    this.className.baseVal = "country correct";
-                    score++;
-                    streak++;
-                    scoreDisplay.innerText = score;
-                    streakDisplay.innerText = streak;
-                    messageDisplay.innerText = "¡Correcto! 🌟";
-                    messageDisplay.style.color = "#2ecc71";
-                    
-                    setTimeout(() => {
-                        nextQuestion();
-                    }, 1200);
-                } else {
-                    canClick = false;
-                    this.classList.add('wrong');
-                    streak = 0;
-                    streakDisplay.innerText = streak;
-                    messageDisplay.innerText = `¡Ups! Eso es ${clickedId} ❌`;
-                    messageDisplay.style.color = "#e74c3c";
+            // Mezclar opciones
+            const shuffledOptions = [...currentQ.o].sort(() => Math.random() - 0.5);
 
-                    const correctElement = document.getElementById(currentCountry);
-                    correctElement.classList.add('correct');
-
-                    setTimeout(() => {
-                        this.classList.remove('wrong');
-                        correctElement.classList.remove('correct');
-                        gameList.unshift(currentCountry);
-                        gameList.sort(() => Math.random() - 0.5);
-                        nextQuestion();
-                    }, 2000);
-                }
+            shuffledOptions.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-option';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(btn, opt, currentQ.a);
+                optionsBox.appendChild(btn);
             });
-        });
+        }
 
-        window.onload = startGame;
+        function checkAnswer(selectedBtn, selectedOpt, correctOpt) {
+            if (!acceptClicks) return;
+            acceptClicks = false;
+
+            const options = document.querySelectorAll('.btn-option');
+
+            if (selectedOpt === correctOpt) {
+                selectedBtn.classList.add('correct-ans');
+                score += 10;
+                document.getElementById('score-val').innerText = score;
+            } else {
+                selectedBtn.classList.add('wrong-ans');
+                lives--;
+                updateLivesUI();
+                
+                // Mostrar cuál era la correcta
+                options.forEach(btn => {
+                    if (btn.innerText === correctOpt) {
+                        btn.classList.add('correct-ans');
+                    }
+                });
+            }
+
+            setTimeout(() => {
+                currentIdx++;
+                renderQuestion();
+            }, 1500);
+        }
+
+        function endQuiz() {
+            showScreen('end-screen');
+            document.getElementById('p-bar').style.width = `100%`;
+            document.getElementById('end-score').innerText = `${score} Pts`;
+            
+            const title = document.getElementById('end-title');
+            const body = document.getElementById('end-body');
+
+            if (lives <= 0) {
+                title.innerText = "💥 ¡Te has quedado sin vidas!";
+                body.innerText = "Buen intento, pero seguro que la próxima vez lo haces mejor. ¡A repasar!";
+            } else if (score >= 100) {
+                title.innerText = "👑 ¡Excelente, eres un crack!";
+                body.innerText = "Has dominado el continente americano a la perfección. ¡Nota de 10!";
+            } else {
+                title.innerText = "🎉 ¡Reto completado!";
+                body.innerText = "¡Buen trabajo! Sigue practicando para conseguir la puntuación perfecta.";
+            }
+        }
+
+        function resetToMenu() {
+            showScreen('start-screen');
+        }
     </script>
 </body>
 </html>
