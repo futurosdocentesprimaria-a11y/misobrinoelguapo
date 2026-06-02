@@ -23,6 +23,7 @@
             flex-direction: column;
             align-items: center;
             min-height: 100vh;
+            box-sizing: border-box;
         }
 
         header {
@@ -41,11 +42,12 @@
             padding: 20px;
             box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
             border: 1px solid rgba(255, 255, 255, 0.2);
-            max-width: 900px;
+            max-width: 600px;
             width: 100%;
             display: flex;
             flex-direction: column;
             align-items: center;
+            box-sizing: border-box;
         }
 
         #hud {
@@ -53,12 +55,18 @@
             justify-content: space-between;
             width: 100%;
             margin-bottom: 20px;
-            font-size: 1.2rem;
+            font-size: 1.1rem;
             font-weight: bold;
             background: rgba(0,0,0,0.2);
             padding: 10px 20px;
             border-radius: 10px;
             box-sizing: border-box;
+        }
+
+        #instruction {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 5px;
         }
 
         #target-country {
@@ -78,19 +86,258 @@
             100% { transform: scale(1); }
         }
 
-        /* Contenedor del Mapa SVG */
+        /* CORRECCIÓN: Contenedor del Mapa SVG */
         #map-wrapper {
             width: 100%;
-            max-height: 60vh;
+            max-width: 450px;
+            margin: 0 auto;
             display: flex;
             justify-content: center;
         }
 
+        /* CORRECCIÓN: Forzar dimensiones visibles al SVG */
         svg {
             width: 100%;
             height: auto;
-            max-height: 55vh;
+            min-height: 450px;
             filter: drop-shadow(0px 5px 10px rgba(0,0,0,0.5));
         }
 
-        /* Estilos de los países en el mapa
+        /* Estilos de los países en el mapa */
+        .country {
+            fill: #d1d8e0;
+            stroke: #4b6584;
+            stroke-width: 1.5;
+            cursor: pointer;
+            transition: fill 0.3s, transform 0.2s;
+        }
+
+        .country:hover {
+            fill: #a5b1c2;
+        }
+
+        /* Clases de estado (Feedback) */
+        .correct {
+            fill: var(--secondary) !important;
+        }
+
+        .wrong {
+            fill: var(--danger) !important;
+            animation: shake 0.3s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+
+        #message {
+            margin-top: 15px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            height: 35px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+            text-align: center;
+        }
+
+        #restart-btn {
+            display: none;
+            margin-top: 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(74, 144, 226, 0.4);
+            transition: background 0.2s;
+        }
+
+        #restart-btn:hover { background: #357abd; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🏆 ¡Desafío América! 🏆</h1>
+        <p>Demuestra lo que sabes de geografía de 1º de la ESO</p>
+    </header>
+
+    <div id="game-container">
+        <div id="hud">
+            <div id="score-box">Puntuación: <span id="score">0</span> / <span id="total-questions">0</span></div>
+            <div id="streak-box">🔥 Racha: <span id="streak">0</span></div>
+        </div>
+
+        <div id="instruction">Busca y haz clic en:</div>
+        <div id="target-country">-</div>
+
+        <div id="map-wrapper">
+            <!-- Mapa simplificado de América mediante SVG -->
+            <svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg">
+                <!-- Groenlandia -->
+                <path id="Groenlandia" class="country" d="M 180,20 L 260,30 L 230,90 L 160,70 Z" />
+                
+                <!-- Canadá -->
+                <path id="Canadá" class="country" d="M 60,60 L 160,80 L 220,100 L 240,140 L 150,150 L 70,120 Z" />
+                
+                <!-- Estados Unidos -->
+                <path id="Estados Unidos" class="country" d="M 70,120 L 150,150 L 240,140 L 250,190 L 190,200 L 150,210 L 80,170 Z" />
+                
+                <!-- Alaska (Parte de EEUU) -->
+                <path id="Alaska" class="country" d="M 20,50 L 60,60 L 70,120 L 20,100 Z" />
+                
+                <!-- México -->
+                <path id="México" class="country" d="M 80,170 L 150,210 L 140,260 L 170,270 L 120,260 Z" />
+                
+                <!-- Centroamérica -->
+                <path id="Centroamérica" class="country" d="M 140,260 L 170,270 L 195,300 L 185,310 L 150,280 Z" />
+                
+                <!-- Cuba / Caribe -->
+                <path id="Cuba" class="country" d="M 180,240 Q 200,245 220,250 L 210,255 Z" />
+                
+                <!-- Colombia -->
+                <path id="Colombia" class="country" d="M 175,320 L 210,320 L 210,350 L 180,360 Z" />
+                
+                <!-- Venezuela -->
+                <path id="Venezuela" class="country" d="M 210,320 L 250,320 L 250,350 L 210,350 Z" />
+                
+                <!-- Ecuador -->
+                <path id="Ecuador" class="country" d="M 170,360 L 185,365 L 175,385 L 165,375 Z" />
+                
+                <!-- Perú -->
+                <path id="Perú" class="country" d="M 180,360 L 210,350 L 220,410 L 190,430 L 175,385 Z" />
+                
+                <!-- Bolivia -->
+                <path id="Bolivia" class="country" d="M 210,400 L 240,400 L 250,440 L 210,450 Z" />
+                
+                <!-- Brasil -->
+                <path id="Brasil" class="country" d="M 210,350 L 250,320 L 320,360 L 290,450 L 240,400 Z" />
+                
+                <!-- Chile -->
+                <path id="Chile" class="country" d="M 205,440 L 215,440 L 210,550 L 200,550 Z" />
+                
+                <!-- Argentina -->
+                <path id="Argentina" class="country" d="M 215,440 L 250,440 L 240,550 L 210,550 Z" />
+            </svg>
+        </div>
+
+        <div id="message"></div>
+        <button id="restart-btn" onclick="startGame()">🔄 Jugar otra vez</button>
+    </div>
+
+    <script>
+        const countries = [
+            "Groenlandia", "Canadá", "Estados Unidos", "Alaska", 
+            "México", "Centroamérica", "Cuba", "Colombia", 
+            "Venezuela", "Ecuador", "Perú", "Bolivia", 
+            "Brasil", "Chile", "Argentina"
+        ];
+
+        let gameList = [];
+        let currentCountry = "";
+        let score = 0;
+        let streak = 0;
+        let totalQuestions = 0;
+        let canClick = true;
+
+        const targetDisplay = document.getElementById("target-country");
+        const scoreDisplay = document.getElementById("score");
+        const totalDisplay = document.getElementById("total-questions");
+        const streakDisplay = document.getElementById("streak");
+        const messageDisplay = document.getElementById("message");
+        const restartBtn = document.getElementById("restart-btn");
+
+        function startGame() {
+            gameList = [...countries];
+            gameList.sort(() => Math.random() - 0.5);
+            score = 0;
+            streak = 0;
+            totalQuestions = gameList.length;
+            
+            scoreDisplay.innerText = score;
+            totalDisplay.innerText = totalQuestions;
+            streakDisplay.innerText = streak;
+            messageDisplay.innerText = "";
+            restartBtn.style.display = "none";
+            
+            document.querySelectorAll('.country').forEach(c => {
+                c.className.baseVal = "country";
+            });
+
+            nextQuestion();
+        }
+
+        function nextQuestion() {
+            if (gameList.length === 0) {
+                endGame();
+                return;
+            }
+            canClick = true;
+            currentCountry = gameList.pop();
+            targetDisplay.innerText = currentCountry;
+            messageDisplay.innerText = "¡Encuéntralo en el mapa!";
+            messageDisplay.style.color = "white";
+        }
+
+        function endGame() {
+            targetDisplay.innerText = "🎉 ¡Fin del juego! 🎉";
+            let finalMsg = "";
+            if (score === totalQuestions) {
+                finalMsg = "¡Perfecto! Eres un maestro de la geografía 🥇";
+            } else if (score > totalQuestions / 2) {
+                finalMsg = "¡Muy bien! Casi lo tienes dominado 👍";
+            } else {
+                finalMsg = "¡Sigue practicando, tú puedes! 💪";
+            }
+            messageDisplay.innerText = finalMsg;
+            restartBtn.style.display = "block";
+        }
+
+        document.querySelectorAll('.country').forEach(element => {
+            element.addEventListener('click', function() {
+                if (!canClick || (gameList.length === -1 && currentCountry === "")) return;
+
+                const clickedId = this.id;
+
+                if (clickedId === currentCountry) {
+                    canClick = false;
+                    this.className.baseVal = "country correct";
+                    score++;
+                    streak++;
+                    scoreDisplay.innerText = score;
+                    streakDisplay.innerText = streak;
+                    messageDisplay.innerText = "¡Correcto! 🌟";
+                    messageDisplay.style.color = "#2ecc71";
+                    
+                    setTimeout(() => {
+                        nextQuestion();
+                    }, 1200);
+                } else {
+                    canClick = false;
+                    this.classList.add('wrong');
+                    streak = 0;
+                    streakDisplay.innerText = streak;
+                    messageDisplay.innerText = `¡Ups! Eso es ${clickedId} ❌`;
+                    messageDisplay.style.color = "#e74c3c";
+
+                    const correctElement = document.getElementById(currentCountry);
+                    correctElement.classList.add('correct');
+
+                    setTimeout(() => {
+                        this.classList.remove('wrong');
+                        correctElement.classList.remove('correct');
+                        gameList.unshift(currentCountry);
+                        gameList.sort(() => Math.random() - 0.5);
+                        nextQuestion();
+                    }, 2000);
+                }
+            });
+        });
+
+        window.onload = startGame;
+    </script>
+</body>
+</html>
